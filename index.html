@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>faustprobe in the browser</title>
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="img/faust-logo.png">
+  <link rel="stylesheet" href="style.css">
+  <!-- No bundler: the import map resolves the package names to node_modules. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "@grame/faustwasm/": "./node_modules/@grame/faustwasm/",
+      "@grame/faustprobe": "./node_modules/@grame/faustprobe/dist/index.js"
+    }
+  }
+  </script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <a class="logo" href="https://faust.grame.fr" title="Faust"><img src="img/faust-logo.png" alt="Faust" width="56" height="56"></a>
+    <div class="title">
+      <h1>faustprobe <span>in the browser</span></h1>
+      <p>
+        <a href="https://github.com/grame-cncm/faustprobe">@grame/faustprobe</a> on
+        <a href="https://github.com/grame-cncm/faustwasm">faustwasm</a>: compile a Faust program,
+        render it offline and measure it, with no server.
+      </p>
+    </div>
+    <span id="engine" class="pill">loading libfaust…</span>
+  </header>
+
+  <main>
+    <section id="left">
+      <div class="row">
+        <label>Example
+          <select id="example"></select>
+        </label>
+        <button id="compile" disabled>Compile</button>
+      </div>
+      <textarea id="code" spellcheck="false" aria-label="Faust code"></textarea>
+
+      <fieldset>
+        <legend>Render</legend>
+        <label>Sample rate <input id="sr" type="number" value="48000" min="8000" max="192000" step="100"></label>
+        <label>Frames <input id="frames" type="number" value="48000" min="64" max="960000" step="64"></label>
+        <label>Input
+          <select id="input">
+            <option value="impulse">impulse</option>
+            <option value="white">white noise</option>
+            <option value="sine:1000">sine 1 kHz</option>
+            <option value="zero">silence</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Controls <span class="muted" id="io"></span></legend>
+        <div id="controls" class="muted">Compile to list the controls.</div>
+      </fieldset>
+    </section>
+
+    <section id="right">
+      <nav id="tabs">
+        <button data-tab="measure" class="active">Measure</button>
+        <button data-tab="freqresp">Frequency response</button>
+        <button data-tab="sweep">Sweep</button>
+        <button data-tab="check">Checks</button>
+        <button data-tab="diagram">Diagram</button>
+        <button data-tab="cli">Command line</button>
+      </nav>
+
+      <div class="tab" id="tab-measure">
+        <div class="row">
+          <label>Descriptors <input id="describe" value="lufs,true-peak,centroid,decay:30" size="32"></label>
+          <button class="run" data-run="measure">Measure</button>
+          <button id="listen" disabled title="Play the rendered window">▶ Listen</button>
+        </div>
+        <canvas id="wave" width="900" height="220"></canvas>
+        <div id="measure-out"></div>
+      </div>
+
+      <div class="tab hidden" id="tab-freqresp">
+        <div class="row">
+          <label>Points <input id="fr-points" type="number" value="96" min="2" max="2048"></label>
+          <label>From <input id="fr-min" type="number" value="20"> Hz</label>
+          <label>To <input id="fr-max" type="number" value="20000"> Hz</label>
+          <button class="run" data-run="freqresp">Compute</button>
+        </div>
+        <canvas id="fr-plot" width="900" height="300"></canvas>
+        <div id="freqresp-out"></div>
+      </div>
+
+      <div class="tab hidden" id="tab-sweep">
+        <div class="row">
+          <label>Control <select id="sw-control"></select></label>
+          <label>Steps <input id="sw-steps" type="number" value="12" min="2" max="200"></label>
+          <label>Reduce
+            <select id="sw-reduce">
+              <option>rms</option><option>peak</option><option>f0</option><option>dc</option><option>energy</option>
+            </select>
+          </label>
+          <button class="run" data-run="sweep">Sweep</button>
+        </div>
+        <canvas id="sw-plot" width="900" height="260"></canvas>
+        <div id="sweep-out"></div>
+      </div>
+
+      <div class="tab hidden" id="tab-check">
+        <p class="muted">
+          <code>--check all</code>: the output must not depend on the block size, a reset must
+          bring the program back to its first output, two runs must agree, and the declared
+          width must be the real one.
+        </p>
+        <button class="run" data-run="check">Run the checks</button>
+        <div id="check-out"></div>
+      </div>
+
+      <div class="tab hidden" id="tab-diagram">
+        <button class="run" data-run="diagram">Draw</button>
+        <div id="diagram-out" class="diagram"></div>
+      </div>
+
+      <div class="tab hidden" id="tab-cli">
+        <p class="muted">
+          Any <code>faustprobe</code> arguments; the program is the file <code>prog.dsp</code>.
+          This is <code>runInMemory()</code>, the command over files held in memory.
+        </p>
+        <div class="row">
+          <input id="cli-args" value="--double --quiet --in white --describe lufs,lra,true-peak -n 192000 --sr 48000" size="70">
+          <button class="run" data-run="cli">Run</button>
+        </div>
+        <div id="cli-out"></div>
+      </div>
+
+      <p id="status" class="muted"></p>
+    </section>
+  </main>
+</body>
+</html>

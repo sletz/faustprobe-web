@@ -1,0 +1,15 @@
+{
+  "name": "faustprobe-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Test site: @grame/faustprobe running in a web page (compile, measure, frequency response, sweep, checks, block diagram, listen)",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8090 --bind 127.0.0.1"
+  },
+  "dependencies": {
+    "@grame/faustprobe": "0.2.0",
+    "@grame/faustwasm": "0.24.1"
+  }
+}
