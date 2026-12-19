@@ -9,7 +9,7 @@
     "start": "python3 -m http.server 8090 --bind 127.0.0.1"
   },
   "dependencies": {
-    "@grame/faustprobe": "0.2.0",
-    "@grame/faustwasm": "0.24.1"
+    "@grame/faustprobe": "0.2.1",
+    "@grame/faustwasm": "0.25.1"
   }
 }

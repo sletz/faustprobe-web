@@ -69,7 +69,7 @@ rest.
 
 ## Versions
 
-Tested with @grame/faustprobe 0.2.0, @grame/faustwasm 0.24.1 (libfaust 2.95.5)
+Tested with @grame/faustprobe 0.2.1, @grame/faustwasm 0.25.1 (libfaust 2.95.5)
 in Chromium. Each action takes 10 to 70 ms; libfaust loads in under 100 ms
 from a local server.
 
